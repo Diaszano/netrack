@@ -3,12 +3,15 @@
 # C compiler/linker, then ships a static musl binary in a scratch image.
 FROM --platform=$BUILDPLATFORM rust:1.100-alpine AS builder
 ARG TARGETARCH
-RUN apk add --no-cache zig musl-dev ca-certificates \
- && rustup target add aarch64-unknown-linux-musl x86_64-unknown-linux-musl
+RUN apk add --no-cache zig musl-dev ca-certificates
 RUN --mount=type=cache,target=/usr/local/cargo/registry,sharing=locked \
     cargo install cargo-zigbuild --locked
 WORKDIR /src
-COPY Cargo.toml Cargo.lock rust-toolchain.toml build.rs ./
+# Targets must be added after rust-toolchain.toml is present, so they land on the
+# toolchain cargo actually uses (rustup resolves it from this file).
+COPY rust-toolchain.toml ./
+RUN rustup target add aarch64-unknown-linux-musl x86_64-unknown-linux-musl
+COPY Cargo.toml Cargo.lock build.rs ./
 COPY src ./src
 COPY web ./web
 RUN --mount=type=cache,target=/usr/local/cargo/registry,sharing=locked \
