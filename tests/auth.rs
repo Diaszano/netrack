@@ -611,7 +611,9 @@ async fn session_token_does_not_hit_argon() {
 async fn expired_cookie_is_rejected_fast() {
     let app = TestApp::new().await;
     protect(&app).await;
-    let start = std::time::Instant::now();
+    // Measure Tokio timers, not time spent waiting for a busy CI runner.
+    tokio::time::pause();
+    let start = tokio::time::Instant::now();
     let (status, _, _) = app
         .request(
             Method::GET,
@@ -622,7 +624,7 @@ async fn expired_cookie_is_rejected_fast() {
         )
         .await;
     assert_eq!(status, StatusCode::UNAUTHORIZED);
-    // Below the 500 ms failed-password delay: catches that regression without flaking on slow CI.
+    // A rejected cookie must not wait for the 500 ms failed-password delay.
     assert!(start.elapsed() < std::time::Duration::from_millis(490));
 }
 
