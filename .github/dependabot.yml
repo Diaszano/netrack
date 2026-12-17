@@ -1,17 +1,53 @@
+# Tools pinned in mise.toml are not covered here: .github/workflows/mise-tools.yml bumps them.
 version: 2
 updates:
-  - package-ecosystem: cargo
-    directory: /
-    schedule: { interval: weekly }
-    commit-message: { prefix: "chore(deps)" }
+  - package-ecosystem: 'github-actions'
+    directory: '/'
+    schedule:
+      interval: 'weekly'
+      day: 'monday'
+      time: '09:00'
+      timezone: 'America/Sao_Paulo'
+    # Skip releases younger than a few days to dodge compromised or broken publishes
+    cooldown:
+      default-days: 3
+    commit-message:
+      prefix: 'ci'
+      include: 'scope'
     groups:
-      cargo-minor-patch:
-        update-types: [minor, patch]
-  - package-ecosystem: github-actions
-    directory: /
-    schedule: { interval: weekly }
-    commit-message: { prefix: "ci(deps)" }
-  - package-ecosystem: docker
-    directory: /
-    schedule: { interval: weekly }
-    commit-message: { prefix: "build(deps)" }
+      actions:
+        patterns: ['*']
+
+  # Dependencies that ship in the artifact use "fix", so semantic-release cuts a version
+  - package-ecosystem: 'cargo'
+    directory: '/'
+    schedule:
+      interval: 'weekly'
+      day: 'monday'
+      time: '09:00'
+      timezone: 'America/Sao_Paulo'
+    cooldown:
+      default-days: 3
+    commit-message:
+      prefix: 'fix'
+      include: 'scope'
+    groups:
+      dependencies:
+        patterns: ['*']
+        update-types: ['minor', 'patch']
+
+  - package-ecosystem: 'docker'
+    directory: '/'
+    schedule:
+      interval: 'weekly'
+      day: 'monday'
+      time: '09:00'
+      timezone: 'America/Sao_Paulo'
+    cooldown:
+      default-days: 3
+    commit-message:
+      prefix: 'build'
+      include: 'scope'
+    # The Rust image follows mise.toml and rust-toolchain.toml: mise-tools.yml bumps the three together
+    ignore:
+      - dependency-name: 'rust'

@@ -67,38 +67,37 @@ Portuguese.
 
 Every pull request runs:
 
-- **Rust & Web UI Tests**: the commands above.
+- **quality**: `mise run ci`, which runs the commands above (format, Clippy, web UI and Rust
+  tests) and `actionlint`.
 - **Multi-Arch Docker Build Check**: builds the image for `amd64` and `arm64`.
 - **cargo audit** (also weekly): known vulnerabilities in dependencies.
-- **PR checks**: branch name, PR title and commit messages (below).
+- **pr-checks**: branch name, PR title and commit messages (below).
 
-`main` is protected: CI OK, branch name, PR title and commit message checks must pass, history
-is linear and conversations must be resolved.
+`main` is protected: the `pr-checks` and `quality` checks must pass, history is linear and
+conversations must be resolved.
 
 ## Contributing
 
 - **Branch names**: `<type>/<kebab-case-description>`, with type one of `feat`, `fix`,
-  `refactor`, `docs`, `test`, `chore`, `hotfix` (e.g. `fix/upload-byte-counting`).
+  `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `revert`, `hotfix` (e.g. `fix/upload-byte-counting`).
 - **Commits and PR titles** follow [Conventional Commits](https://www.conventionalcommits.org/):
   `type(scope): description`, with type one of `feat`, `fix`, `docs`, `style`, `refactor`,
-  `perf`, `test`, `build`, `ci`, `chore`, `revert`, and at most 72 characters after the colon.
+  `perf`, `test`, `build`, `ci`, `chore`, `revert`, and at most 100 characters.
 - Pull requests are squash-merged, so the PR title becomes the commit on `main` and drives the
   changelog.
 
 ## Releases
 
-Releases are automated with [release-please](https://github.com/googleapis/release-please):
+Releases are automated with [semantic-release](https://semantic-release.gitbook.io/); there
+is no release PR:
 
-1. Merging into `main` updates a release PR that bumps the version in `Cargo.toml`/`Cargo.lock`
-   and updates `CHANGELOG.md` from the Conventional Commit messages (`feat` → minor, `fix` →
-   patch).
-2. Merging the release PR creates the Git tag and GitHub release.
-3. The release workflow then builds the multi-arch image and pushes it to
+1. Every push to `main` runs semantic-release. When there is a `feat`, `fix` or breaking commit
+   (`feat` → minor, `fix` → patch), it bumps the version in `Cargo.toml`/`Cargo.lock`, updates
+   `CHANGELOG.md`, commits `chore(release): X [skip ci]` straight to `main`, creates the
+   `netrack-vX` tag and the GitHub release.
+2. The release workflow then builds the multi-arch image and pushes it to
    `ghcr.io/diaszano/netrack` with the tags `<version>`, `<major>.<minor>` and `latest`
    (plus `<major>` from 1.0 on).
 
-The release PR is opened by a bot. For CI to run on it, the repository needs a
-`RELEASE_PLEASE_TOKEN` secret: a fine-grained personal access token for this repository with
-read/write access to **Contents**, **Pull requests** and **Issues**. Without it, the release PR
-uses the default `GITHUB_TOKEN`, which doesn't trigger workflows, so the required checks never
-run.
+The release runs as a GitHub App that can bypass the `main` ruleset. The repository needs the
+`RELEASE_APP_ID` variable and the `RELEASE_APP_PRIVATE_KEY` secret.

@@ -1,0 +1,31 @@
+# Dependabot cannot read mise.toml, so this keeps the pinned tools (and the Rust version in
+# rust-toolchain.toml and the Dockerfile, which must match mise.toml) up to date through a
+# weekly pull request.
+name: Mise tools
+
+on:
+  schedule:
+    - cron: '0 12 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mise-tools
+  cancel-in-progress: false
+
+jobs:
+  update:
+    uses: Diaszano/workflows/.github/workflows/mise-tools.yml@v2
+    with:
+      install: cargo fetch --locked
+      # The Dockerfile image tag is <major>.<minor>-alpine
+      post-bump: |
+        rust=$(sed -nE 's/^rust = \{ version = "([^"]+)".*/\1/p' mise.toml)
+        test -n "$rust"
+        sed -i -E "s|^channel = \".*\"|channel = \"$rust\"|" rust-toolchain.toml
+        sed -i -E "s|rust:[0-9.]+-alpine|rust:${rust%.*}-alpine|" Dockerfile
+      paths: mise.toml rust-toolchain.toml Dockerfile
+    secrets:
+      RELEASE_APP_PRIVATE_KEY: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
