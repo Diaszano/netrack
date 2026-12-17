@@ -1,3 +1,10 @@
+## [0.2.3](https://github.com/Diaszano/netrack/compare/netrack-v0.2.2...netrack-v0.2.3) (2026-12-17)
+
+### Bug Fixes
+
+* **ci:** stabilize auth timing and update audited dependencies ([#38](https://github.com/Diaszano/netrack/issues/38)) ([135f1a5](https://github.com/Diaszano/netrack/commit/135f1a51dcb878f068b24f01180b5051f0929303))
+* **docker:** install targets for the pinned Rust toolchain ([#36](https://github.com/Diaszano/netrack/issues/36)) ([551a43f](https://github.com/Diaszano/netrack/commit/551a43fcdb3c79df3685ca52214a852332ccadd8))
+
 # Changelog
 
 ## [0.2.2](https://github.com/Diaszano/netrack/compare/netrack-v0.2.1...netrack-v0.2.2) (2026-11-24)
