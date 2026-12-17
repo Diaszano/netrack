@@ -1,3 +1,10 @@
+## [0.2.4](https://github.com/Diaszano/netrack/compare/netrack-v0.2.3...netrack-v0.2.4) (2026-12-17)
+
+### Bug Fixes
+
+* **deps:** bump rusqlite from 0.43.0 to 0.44.0 ([#42](https://github.com/Diaszano/netrack/issues/42)) ([21e1d49](https://github.com/Diaszano/netrack/commit/21e1d49a6fd6b2608676a338f14469384334ad3b))
+* **deps:** bump the dependencies group across 1 directory with 4 updates ([#41](https://github.com/Diaszano/netrack/issues/41)) ([a0f6327](https://github.com/Diaszano/netrack/commit/a0f632760273cbd6d09cc8f716cd85bdbca039dc))
+
 ## [0.2.3](https://github.com/Diaszano/netrack/compare/netrack-v0.2.2...netrack-v0.2.3) (2026-12-17)
 
 ### Bug Fixes
