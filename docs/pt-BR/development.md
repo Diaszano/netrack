@@ -67,38 +67,37 @@ Chaves ausentes usam o português como fallback.
 
 Todo pull request executa:
 
-- **Rust & Web UI Tests**: os comandos acima.
+- **quality**: `mise run ci`, que roda os comandos acima (formatação, Clippy, testes da
+  interface web e do Rust) e o `actionlint`.
 - **Multi-Arch Docker Build Check**: gera a imagem para `amd64` e `arm64`.
 - **cargo audit** (também semanalmente): vulnerabilidades conhecidas nas dependências.
-- **PR checks**: nome da branch, título do PR e mensagens de commit (abaixo).
+- **pr-checks**: nome da branch, título do PR e mensagens de commit (abaixo).
 
-A `main` é protegida: CI OK e as verificações de nome da branch, título do PR e mensagens de
-commit precisam passar, o histórico é linear e as conversas precisam estar resolvidas.
+A `main` é protegida: as verificações `pr-checks` e `quality` precisam passar, o histórico é
+linear e as conversas precisam estar resolvidas.
 
 ## Contribuindo
 
 - **Nomes de branch**: `<type>/<kebab-case-description>`, com o tipo sendo um de `feat`, `fix`,
-  `refactor`, `docs`, `test`, `chore`, `hotfix` (ex.: `fix/upload-byte-counting`).
+  `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `revert`, `hotfix` (ex.: `fix/upload-byte-counting`).
 - **Commits e títulos de PR** seguem o [Conventional Commits](https://www.conventionalcommits.org/):
   `type(scope): description`, com o tipo sendo um de `feat`, `fix`, `docs`, `style`, `refactor`,
-  `perf`, `test`, `build`, `ci`, `chore`, `revert`, e no máximo 72 caracteres depois dos dois
-  pontos.
+  `perf`, `test`, `build`, `ci`, `chore`, `revert`, e no máximo 100 caracteres.
 - Os pull requests são mesclados com squash, então o título do PR vira o commit na `main` e
   alimenta o changelog.
 
 ## Releases
 
-As releases são automatizadas com o [release-please](https://github.com/googleapis/release-please):
+As releases são automatizadas com o [semantic-release](https://semantic-release.gitbook.io/);
+não existe PR de release:
 
-1. Mesclar na `main` atualiza um PR de release que incrementa a versão em
-   `Cargo.toml`/`Cargo.lock` e atualiza o `CHANGELOG.md` a partir das mensagens Conventional
-   Commit (`feat` → minor, `fix` → patch).
-2. Mesclar o PR de release cria a tag Git e a release no GitHub.
-3. O workflow de release então gera a imagem multiarquitetura e a publica em
+1. Cada push na `main` roda o semantic-release. Quando há commit `feat`, `fix` ou com quebra de
+   compatibilidade (`feat` → minor, `fix` → patch), ele incrementa a versão em
+   `Cargo.toml`/`Cargo.lock`, atualiza o `CHANGELOG.md`, faz o commit
+   `chore(release): X [skip ci]` direto na `main`, cria a tag `netrack-vX` e a release no GitHub.
+2. O workflow de release então gera a imagem multiarquitetura e a publica em
    `ghcr.io/diaszano/netrack` com as tags `<version>`, `<major>.<minor>` e `latest` (mais
    `<major>` a partir da 1.0).
 
-O PR de release é aberto por um bot. Para que a CI rode nele, o repositório precisa de um secret
-`RELEASE_PLEASE_TOKEN`: um personal access token fine-grained para este repositório com acesso de
-leitura/escrita a **Contents**, **Pull requests** e **Issues**. Sem ele, o PR de release usa o
-`GITHUB_TOKEN` padrão, que não dispara workflows, e as verificações obrigatórias nunca rodam.
+A release roda como um GitHub App que pode passar pelo ruleset da `main`. O repositório precisa
+da variável `RELEASE_APP_ID` e do secret `RELEASE_APP_PRIVATE_KEY`.
