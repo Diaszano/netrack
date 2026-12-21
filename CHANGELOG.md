@@ -1,3 +1,9 @@
+## [0.2.5](https://github.com/Diaszano/netrack/compare/netrack-v0.2.4...netrack-v0.2.5) (2026-12-21)
+
+### Bug Fixes
+
+* **deps:** bump the dependencies group with 4 updates ([#44](https://github.com/Diaszano/netrack/issues/44)) ([a44b5f7](https://github.com/Diaszano/netrack/commit/a44b5f7b49953cf5245b1d941933461fc29b6edf))
+
 ## [0.2.4](https://github.com/Diaszano/netrack/compare/netrack-v0.2.3...netrack-v0.2.4) (2026-12-17)
 
 ### Bug Fixes
